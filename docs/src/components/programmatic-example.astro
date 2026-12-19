@@ -1,6 +1,7 @@
 ---
 import { Code } from "@astrojs/starlight/components";
 import { getLatestVersion } from "virtual:starlight-latest-version";
+
 import readme from "./README.md?raw";
 
 const version = await getLatestVersion();
