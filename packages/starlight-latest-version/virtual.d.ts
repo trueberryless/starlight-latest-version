@@ -11,6 +11,12 @@ declare module "virtual:starlight-latest-version" {
   >;
 }
 
+declare module "virtual:starlight-latest-version/badge" {
+  const Badge: typeof import("@astrojs/starlight/components").Badge;
+
+  export default Badge;
+}
+
 declare module "virtual:starlight-latest-version/config" {
   const StarlightLatestVersionConfig: import("./libs/config").StarlightLatestVersionConfig;
 
