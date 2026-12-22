@@ -1,5 +1,11 @@
 # starlight-latest-version
 
+## 0.9.2
+
+### Patch Changes
+
+- [#167](https://github.com/trueberryless/starlight-latest-version/pull/167) [`4b42cf4`](https://github.com/trueberryless/starlight-latest-version/commit/4b42cf45a731701411bf86a7aa5176573ec6c324) Thanks [@trueberryless](https://github.com/trueberryless)! - Fixes on-demand rendered version badges failing with a `Cannot find native binding` error when using Starlight `0.43`.
+
 ## 0.9.1
 
 ### Patch Changes
