@@ -8,6 +8,7 @@ export function vitePluginStarlightLatestVersion(
 ): VitePlugin {
   const modules = {
     "virtual:starlight-latest-version": getLatestVersionVirtualModule(),
+    "virtual:starlight-latest-version/badge": getBadgeVirtualModule(),
     "virtual:starlight-latest-version/config": `export default ${JSON.stringify(config)};`,
   };
 
@@ -36,6 +37,16 @@ function getLatestVersionVirtualModule(): string {
   const moduleId = fileURLToPath(new URL("./release.ts", import.meta.url));
 
   return `export { getLatestVersion } from ${JSON.stringify(moduleId)};`;
+}
+
+// The `@astrojs/starlight/components` barrel pulls a native binding into SSR bundles.
+function getBadgeVirtualModule(): string {
+  const componentsUrl = import.meta.resolve("@astrojs/starlight/components");
+  const moduleId = fileURLToPath(
+    new URL("./user-components/Badge.astro", componentsUrl)
+  );
+
+  return `export { default } from ${JSON.stringify(moduleId)};`;
 }
 
 function resolveVirtualModuleId<TModuleId extends string>(
