@@ -17,13 +17,15 @@ import VersionBadge from "./VersionBadge.astro";
     />
   </VersionBadge>
 )}
-{config.showInSiteTitle !== "false" && <style is:global>
-  .title-wrapper {
-    display: flex;
-    align-items: center;
-    gap: 1rem;
-  }
-</style>}
+{config.showInSiteTitle !== "false" && (
+  <style is:global>
+    .title-wrapper {
+      display: flex;
+      align-items: center;
+      gap: 1rem;
+    }
+  </style>
+)}
 
 <style>
   .starlight-latest-version-fallback {

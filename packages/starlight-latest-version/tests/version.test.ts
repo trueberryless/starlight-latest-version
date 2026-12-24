@@ -22,7 +22,11 @@ describe("parseVersion", () => {
     ["1.2.3-beta", "1.2.3", "beta"],
     ["1.2.3-rc", "1.2.3", "rc"],
     ["1.2.3-feature.test", "1.2.3", "feature.test"],
-    ["1.2.3-long.complex.prerelease.tag", "1.2.3", "long.complex.prerelease.tag"],
+    [
+      "1.2.3-long.complex.prerelease.tag",
+      "1.2.3",
+      "long.complex.prerelease.tag",
+    ],
   ])(
     "extracts the version from %s",
     (tagName, versionWithoutPrefix, prerelease) => {
