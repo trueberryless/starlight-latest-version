@@ -106,7 +106,9 @@ describe("fetchLatestVersion", () => {
   });
 
   function stubFetch() {
-    const fetchMock = vi.fn(async () => Response.json({ version: "1.2.3" }));
+    const fetchMock = vi.fn(async (_url: string, _init?: RequestInit) =>
+      Response.json({ version: "1.2.3" })
+    );
     vi.stubGlobal("fetch", fetchMock);
     return fetchMock;
   }
@@ -139,6 +141,29 @@ describe("fetchLatestVersion", () => {
     await fetchLatestVersion(config);
 
     expect(fetchMock).toHaveBeenCalledTimes(2);
+  });
+
+  test("sends the optional token to GitHub only", async () => {
+    const fetchMock = stubFetch();
+
+    await fetchLatestVersion(
+      { source: { type: "github", slug: "a/b" } },
+      "test-token"
+    );
+    await fetchLatestVersion(
+      { source: { type: "gitlab", slug: "a/b" } },
+      "test-token"
+    );
+    await fetchLatestVersion(
+      { source: { type: "npm", slug: "token" } },
+      "test-token"
+    );
+
+    expect(fetchMock.mock.calls.map(([, init]) => init?.headers)).toEqual([
+      { Authorization: "Bearer test-token" },
+      undefined,
+      undefined,
+    ]);
   });
 
   test("does not keep a failed request", async () => {
