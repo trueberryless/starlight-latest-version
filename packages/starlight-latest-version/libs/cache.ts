@@ -5,6 +5,26 @@ import type { StarlightLatestVersionContext } from "./version";
 
 const cacheExpirationMs = 60 * 60 * 1000;
 
+const tagNameCache = new Map<string, TagNameCacheEntry>();
+
+export function getCachedTagName(
+  source: Source,
+  fetchTagName: (source: Source) => Promise<string | undefined>
+): Promise<string | undefined> {
+  const cacheKey = getCacheKey(source);
+  const cacheEntry = tagNameCache.get(cacheKey);
+
+  if (cacheEntry && isCacheEntryFresh(cacheEntry, Date.now())) {
+    return cacheEntry.tagName;
+  }
+
+  const tagName = fetchTagName(source);
+  tagNameCache.set(cacheKey, { timestamp: Date.now(), tagName });
+  tagName.catch(() => tagNameCache.delete(cacheKey));
+
+  return tagName;
+}
+
 export async function getCachedVersion(
   session: AstroSession | undefined,
   source: Source,
@@ -23,7 +43,10 @@ export async function getCachedVersion(
   return context;
 }
 
-export function isCacheEntryFresh(entry: CacheEntry, now: number): boolean {
+export function isCacheEntryFresh(
+  entry: Pick<CacheEntry, "timestamp">,
+  now: number
+): boolean {
   return now - entry.timestamp < cacheExpirationMs;
 }
 
@@ -50,4 +73,9 @@ function serializeCacheEntry(
 interface CacheEntry {
   timestamp: number;
   context: StarlightLatestVersionContext;
+}
+
+interface TagNameCacheEntry {
+  timestamp: number;
+  tagName: Promise<string | undefined>;
 }

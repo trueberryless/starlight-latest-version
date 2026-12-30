@@ -1,3 +1,4 @@
+import { getCachedTagName } from "./cache";
 import type { StarlightLatestVersionConfig } from "./config";
 import { fetchLatestReleaseTagName } from "./source";
 
@@ -12,7 +13,10 @@ export async function fetchLatestVersion(
   config: Pick<StarlightLatestVersionConfig, "regexPattern" | "source">
 ): Promise<StarlightLatestVersionContext> {
   try {
-    const tagName = await fetchLatestReleaseTagName(config.source);
+    const tagName = await getCachedTagName(
+      config.source,
+      fetchLatestReleaseTagName
+    );
     if (!tagName) return unavailableVersion;
 
     return parseVersion(tagName, config.regexPattern ?? SemverPattern);
