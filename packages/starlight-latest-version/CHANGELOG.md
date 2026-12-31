@@ -1,5 +1,19 @@
 # starlight-latest-version
 
+## 0.10.0
+
+### Minor Changes
+
+- [#176](https://github.com/trueberryless/starlight-latest-version/pull/176) [`bdf2840`](https://github.com/trueberryless/starlight-latest-version/commit/bdf2840a9b1c4d872c8722613baa835317d72eaa) Thanks [@trueberryless](https://github.com/trueberryless)! - Adds support for an optional `GITHUB_TOKEN` environment variable to authenticate the requests of the `github` source. Set it if your repository is private or you hit GitHub's rate limit.
+
+### Patch Changes
+
+- [#176](https://github.com/trueberryless/starlight-latest-version/pull/176) [`bdf2840`](https://github.com/trueberryless/starlight-latest-version/commit/bdf2840a9b1c4d872c8722613baa835317d72eaa) Thanks [@trueberryless](https://github.com/trueberryless)! - Fixes a typo in the hint of configuration errors.
+
+- [#176](https://github.com/trueberryless/starlight-latest-version/pull/176) [`bdf2840`](https://github.com/trueberryless/starlight-latest-version/commit/bdf2840a9b1c4d872c8722613baa835317d72eaa) Thanks [@trueberryless](https://github.com/trueberryless)! - Fixes the latest version being fetched again for every page. It is reused for an hour.
+
+- [#176](https://github.com/trueberryless/starlight-latest-version/pull/176) [`bdf2840`](https://github.com/trueberryless/starlight-latest-version/commit/bdf2840a9b1c4d872c8722613baa835317d72eaa) Thanks [@trueberryless](https://github.com/trueberryless)! - Fixes the deferred site title badge keeping the latest version in each visitor's session. All visitors share it, so the plugin no longer uses [Astro sessions](https://docs.astro.build/en/guides/sessions/).
+
 ## 0.9.2
 
 ### Patch Changes
