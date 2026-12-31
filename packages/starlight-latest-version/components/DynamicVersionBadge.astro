@@ -7,7 +7,7 @@ import VersionBadge from "./VersionBadge.astro";
 
 {config.showInSiteTitle === "true" && <VersionBadge />}
 {config.showInSiteTitle === "deferred" && (
-  <VersionBadge server:defer useCache>
+  <VersionBadge server:defer>
     <Badge
       text={Astro.locals.t("starlightLatestVersion.loading")}
       variant="default"

@@ -1,29 +1,31 @@
-import type { AstroSession } from "astro";
-
 import type { Source } from "./config";
-import type { StarlightLatestVersionContext } from "./version";
 
 const cacheExpirationMs = 60 * 60 * 1000;
 
-export async function getCachedVersion(
-  session: AstroSession | undefined,
+const tagNameCache = new Map<string, TagNameCacheEntry>();
+
+export function getCachedTagName(
   source: Source,
-  fetchVersion: () => Promise<StarlightLatestVersionContext>
-): Promise<StarlightLatestVersionContext> {
+  fetchTagName: (source: Source) => Promise<string | undefined>
+): Promise<string | undefined> {
   const cacheKey = getCacheKey(source);
-  const cacheEntry = parseCacheEntry(await session?.get(cacheKey));
+  const cacheEntry = tagNameCache.get(cacheKey);
 
   if (cacheEntry && isCacheEntryFresh(cacheEntry, Date.now())) {
-    return cacheEntry.context;
+    return cacheEntry.tagName;
   }
 
-  const context = await fetchVersion();
-  session?.set(cacheKey, serializeCacheEntry(context, Date.now()));
+  const tagName = fetchTagName(source);
+  tagNameCache.set(cacheKey, { timestamp: Date.now(), tagName });
+  tagName.catch(() => tagNameCache.delete(cacheKey));
 
-  return context;
+  return tagName;
 }
 
-export function isCacheEntryFresh(entry: CacheEntry, now: number): boolean {
+export function isCacheEntryFresh(
+  entry: Pick<TagNameCacheEntry, "timestamp">,
+  now: number
+): boolean {
   return now - entry.timestamp < cacheExpirationMs;
 }
 
@@ -31,23 +33,7 @@ function getCacheKey(source: Source): string {
   return `versionCache:${source.type}:${source.slug}`;
 }
 
-function parseCacheEntry(value: unknown): CacheEntry | undefined {
-  if (typeof value !== "string" || value.length === 0) return undefined;
-  try {
-    return JSON.parse(value) as CacheEntry;
-  } catch {
-    return undefined;
-  }
-}
-
-function serializeCacheEntry(
-  context: StarlightLatestVersionContext,
-  timestamp: number
-): string {
-  return JSON.stringify({ timestamp, context } satisfies CacheEntry);
-}
-
-interface CacheEntry {
+interface TagNameCacheEntry {
   timestamp: number;
-  context: StarlightLatestVersionContext;
+  tagName: Promise<string | undefined>;
 }

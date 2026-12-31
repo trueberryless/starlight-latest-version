@@ -20,6 +20,7 @@
     "dev": "pnpm --filter starlight-latest-version-docs dev",
     "format": "oxfmt --write .",
     "lint": "oxlint",
+    "test": "pnpm --filter starlight-latest-version test:unit",
     "version": "pnpm changeset version && pnpm i --no-frozen-lockfile"
   },
   "devDependencies": {

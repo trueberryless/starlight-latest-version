@@ -2,22 +2,10 @@
 import Badge from "virtual:starlight-latest-version/badge";
 import config from "virtual:starlight-latest-version/config";
 
-import {
-  getCachedLatestVersion,
-  getLatestReleasePageUrl,
-  getLatestVersion,
-} from "../libs/release";
+import { getLatestReleasePageUrl, getLatestVersion } from "../libs/release";
 import { getVersionLabel } from "../libs/version";
 
-interface Props {
-  useCache?: boolean;
-}
-
-const { useCache = false } = Astro.props;
-
-const version = useCache
-  ? await getCachedLatestVersion(Astro.session)
-  : await getLatestVersion();
+const version = await getLatestVersion();
 const label = getVersionLabel(
   version,
   Astro.locals.t("starlightLatestVersion.unavailable")

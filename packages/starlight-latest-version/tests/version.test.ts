@@ -1,8 +1,12 @@
-import { describe, expect, test } from "vitest";
+import { afterEach, describe, expect, test, vi } from "vitest";
 
 import { isCacheEntryFresh } from "../libs/cache";
 import { getReleasePageUrl } from "../libs/source";
-import { getVersionLabel, parseVersion } from "../libs/version";
+import {
+  fetchLatestVersion,
+  getVersionLabel,
+  parseVersion,
+} from "../libs/version";
 
 describe("parseVersion", () => {
   test.each([
@@ -94,6 +98,89 @@ describe("getVersionLabel", () => {
   });
 });
 
+describe("fetchLatestVersion", () => {
+  afterEach(() => {
+    vi.unstubAllGlobals();
+    vi.useRealTimers();
+    vi.restoreAllMocks();
+  });
+
+  function stubFetch() {
+    const fetchMock = vi.fn(async (_url: string, _init?: RequestInit) =>
+      Response.json({ version: "1.2.3" })
+    );
+    vi.stubGlobal("fetch", fetchMock);
+    return fetchMock;
+  }
+
+  test("fetches a source once across renders", async () => {
+    const fetchMock = stubFetch();
+    const config = { source: { type: "npm", slug: "reused" } } as const;
+
+    const versions = await Promise.all([
+      fetchLatestVersion(config),
+      fetchLatestVersion(config),
+    ]);
+    versions.push(await fetchLatestVersion(config));
+
+    expect(versions.map((v) => getVersionLabel(v, "N/A"))).toEqual([
+      "v1.2.3",
+      "v1.2.3",
+      "v1.2.3",
+    ]);
+    expect(fetchMock).toHaveBeenCalledTimes(1);
+  });
+
+  test("fetches a source again after an hour", async () => {
+    vi.useFakeTimers();
+    const fetchMock = stubFetch();
+    const config = { source: { type: "npm", slug: "expired" } } as const;
+
+    await fetchLatestVersion(config);
+    vi.advanceTimersByTime(60 * 60 * 1000);
+    await fetchLatestVersion(config);
+
+    expect(fetchMock).toHaveBeenCalledTimes(2);
+  });
+
+  test("sends the optional token to GitHub only", async () => {
+    const fetchMock = stubFetch();
+
+    await fetchLatestVersion(
+      { source: { type: "github", slug: "a/b" } },
+      "test-token"
+    );
+    await fetchLatestVersion(
+      { source: { type: "gitlab", slug: "a/b" } },
+      "test-token"
+    );
+    await fetchLatestVersion(
+      { source: { type: "npm", slug: "token" } },
+      "test-token"
+    );
+
+    expect(fetchMock.mock.calls.map(([, init]) => init?.headers)).toEqual([
+      { Authorization: "Bearer test-token" },
+      undefined,
+      undefined,
+    ]);
+  });
+
+  test("does not keep a failed request", async () => {
+    vi.spyOn(console, "error").mockImplementation(() => {});
+    const fetchMock = stubFetch();
+    fetchMock.mockRejectedValueOnce(new Error("offline"));
+    const config = { source: { type: "npm", slug: "failed" } } as const;
+
+    expect(await fetchLatestVersion(config)).toEqual({
+      versionAvailable: false,
+    });
+    expect(await fetchLatestVersion(config)).toMatchObject({
+      version: "v1.2.3",
+    });
+  });
+});
+
 describe("getReleasePageUrl", () => {
   test.each([
     ["github", "owner/repo", "https://github.com/owner/repo/releases"],
@@ -109,17 +196,11 @@ describe("getReleasePageUrl", () => {
 });
 
 describe("isCacheEntryFresh", () => {
-  const context = { versionAvailable: false } as const;
-
   test("considers entries younger than an hour fresh", () => {
-    expect(
-      isCacheEntryFresh({ timestamp: 0, context }, 60 * 60 * 1000 - 1)
-    ).toBe(true);
+    expect(isCacheEntryFresh({ timestamp: 0 }, 60 * 60 * 1000 - 1)).toBe(true);
   });
 
   test("considers entries older than an hour stale", () => {
-    expect(isCacheEntryFresh({ timestamp: 0, context }, 60 * 60 * 1000)).toBe(
-      false
-    );
+    expect(isCacheEntryFresh({ timestamp: 0 }, 60 * 60 * 1000)).toBe(false);
   });
 });

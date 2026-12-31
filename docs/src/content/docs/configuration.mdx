@@ -120,6 +120,10 @@ Depending on the [source `type`](#type), the slug must follow the syntax:
   </TabItem>
 </Tabs>
 
+#### GitHub token
+
+GitHub limits how many requests you can send without authentication. If your repository is private or you are hitting that limit with the `"github"` source, set the optional `GITHUB_TOKEN` environment variable to a [GitHub personal access token](https://docs.github.com/en/authentication/keeping-your-account-and-data-secure/managing-your-personal-access-tokens) in the environment that builds your site. If you render on demand, set it where your server runs too. The token stays on the server, and it only needs read access to your repository.
+
 ### `badge`
 
 **Type:** `object`<br/>
@@ -166,6 +170,8 @@ Whether to show the latest version of your Starlight plugin in the site title. B
 If you set this option to `"true"`, the latest version will be displayed in the site title and the badge will be rendered at build time, no further configuration needed.
 
 If you set this option to `"deferred"`, the latest version will be displayed in the site title and the badge will be rendered at runtime. This is useful if you want to fetch the latest version on-demand. However, you will have to add a [server adapter](https://docs.astro.build/en/guides/on-demand-rendering/#server-adapters) because the plugin override now uses [`server:defer`](https://docs.astro.build/en/reference/directives-reference/#serverdefer) in order to fetch the latest version of your package.
+
+The fetched version is reused for all visitors for an hour.
 
 For example, you can add the [Node adapter](https://docs.astro.build/en/guides/integrations-guide/node/) by running one of the following commands:
 

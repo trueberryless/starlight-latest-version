@@ -27,13 +27,24 @@ export function getReleasePageUrl(source: Source): string {
 }
 
 export async function fetchLatestReleaseTagName(
-  source: Source
+  source: Source,
+  token?: string
 ): Promise<string | undefined> {
   const response = await fetch(latestReleaseApiUrls[source.type](source.slug), {
+    ...getRequestHeaders(source, token),
     signal: AbortSignal.timeout(10_000),
   });
 
   if (!response.ok) throw new Error(`Failed to fetch: ${response.statusText}`);
 
   return latestReleaseTagNames[source.type](await response.json());
+}
+
+function getRequestHeaders(
+  { type }: Source,
+  token: string | undefined
+): Pick<RequestInit, "headers"> {
+  if (type !== "github" || !token) return {};
+
+  return { headers: { Authorization: `Bearer ${token}` } };
 }
